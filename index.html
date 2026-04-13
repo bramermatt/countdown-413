@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Agenda Countdown</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background: #111;
+    color: white;
+  }
+
+  .left {
+    flex: 1;
+    text-align: center;
+  }
+
+  .timer {
+    font-size: 5rem;
+    font-weight: bold;
+  }
+
+  .label {
+    font-size: 1.5rem;
+    margin-top: 10px;
+    color: #aaa;
+  }
+
+  .right {
+    width: 350px;
+    height: 300px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .agenda {
+    position: absolute;
+    width: 100%;
+    transition: transform 0.6s ease;
+  }
+
+  .item {
+    padding: 12px;
+    font-size: 1.2rem;
+    color: #555;
+  }
+
+  .active {
+    color: #00ffcc;
+    font-weight: bold;
+    font-size: 1.4rem;
+  }
+
+  .next {
+    color: #ccc;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="left">
+  <div class="timer" id="timer">00:00:00</div>
+  <div class="label" id="label">Loading...</div>
+</div>
+
+<div class="right">
+  <div class="agenda" id="agenda"></div>
+</div>
+
+<script>
+
+// ===== AGENDA DATA =====
+const agenda = [
+  { time: "07:00", text: "Report Time" },
+  { time: "08:30", text: "CTE Teachers at Fetter Center" },
+  { time: "09:00", text: "Math Dept (Clarke) / Others Media Center (SIBME)" },
+  { time: "10:40", text: "Freshman Academy - Media Center" },
+  { time: "11:30", text: "Lunch" },
+  { time: "12:30", text: "Faculty Meeting - Marshall Center" },
+  { time: "13:15", text: "Freshmen Teachers Meeting (Hall)" },
+  { time: "14:00", text: "Academy Meetings / PD" }
+];
+
+// Convert time string to today Date
+function getTodayTime(timeStr) {
+  const [h, m] = timeStr.split(":").map(Number);
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+}
+
+// Find current index
+function getCurrentIndex() {
+  const now = new Date();
+
+  for (let i = 0; i < agenda.length; i++) {
+    const eventTime = getTodayTime(agenda[i].time);
+
+    if (now < eventTime) {
+      return i;
+    }
+  }
+
+  return agenda.length - 1;
+}
+
+// Render agenda list
+function renderAgenda(activeIndex) {
+  const container = document.getElementById("agenda");
+  container.innerHTML = "";
+
+  agenda.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.classList.add("item");
+
+    if (index === activeIndex) {
+      div.classList.add("active");
+    } else if (index > activeIndex && index <= activeIndex + 2) {
+      div.classList.add("next");
+    }
+
+    div.textContent = `${item.time} - ${item.text}`;
+    container.appendChild(div);
+  });
+
+  // Scroll effect
+  const itemHeight = 48;
+  container.style.transform = `translateY(-${activeIndex * itemHeight}px)`;
+}
+
+// Countdown logic
+function updateTimer() {
+  const index = getCurrentIndex();
+  const now = new Date();
+  const nextEvent = getTodayTime(agenda[index].time);
+
+  let diff = nextEvent - now;
+
+  if (diff < 0) diff = 0;
+
+  const hrs = Math.floor(diff / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+  document.getElementById("timer").textContent =
+    `${hrs.toString().padStart(2, '0')}:` +
+    `${mins.toString().padStart(2, '0')}:` +
+    `${secs.toString().padStart(2, '0')}`;
+
+  document.getElementById("label").textContent =
+    `Next: ${agenda[index].text}`;
+
+  renderAgenda(index);
+}
+
+// Run every second
+setInterval(updateTimer, 1000);
+updateTimer();
+
+</script>
+
+</body>
+</html>
